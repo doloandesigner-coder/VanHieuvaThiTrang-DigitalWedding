@@ -1,2 +1,2 @@
 # VanHieuvaThiTrang-DigitalWedding
-Thiệp Mời Cưới Điện Tử của Văn Hiếu và Thị Trang 27.1.
+Thiệp Mời Cưới Điện Tử của Trần Hiếu & Nguyễn Trang 27.12.2026
