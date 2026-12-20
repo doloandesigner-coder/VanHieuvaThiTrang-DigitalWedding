@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản lý khách mời</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#faf6f0; --card:#fff; --ink:#3b2a2e; --muted:#8a7a7d;
+  --rose:#9a4a5a; --rose-soft:#f6e9ec; --gold:#b8935a; --line:#eadfd3;
+  --yes:#2f7d57; --yes-bg:#e5f3ec; --no:#a14444; --no-bg:#f8e6e6; --unk:#7a6a3a; --unk-bg:#f4efdc;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font:15px/1.5 var(--sans)}
+button,input{font:inherit;color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+
+/* ---- Đăng nhập ---- */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:32px 26px;width:100%;max-width:360px;text-align:center;box-shadow:0 10px 30px rgba(120,70,80,.08)}
+.orn{color:var(--gold);letter-spacing:.4em;font-size:13px}
+.login-card h1{font:600 30px/1.15 var(--serif);margin:10px 0 4px}
+.login-card p{margin:0 0 20px;color:var(--muted);font-size:14px}
+.pin{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fffdfa;text-align:center;font-size:18px;letter-spacing:.2em;outline:none}
+.pin:focus{border-color:var(--rose);box-shadow:0 0 0 3px var(--rose-soft)}
+.btn{border:0;border-radius:12px;background:var(--rose);color:#fff;padding:12px 18px;cursor:pointer;font-weight:500}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.block{width:100%;margin-top:12px}
+.btn.ghost{background:#fff;color:var(--rose);border:1px solid var(--line)}
+.btn.small{padding:9px 13px;font-size:14px}
+.err{color:var(--no);font-size:14px;margin-top:12px;min-height:20px}
+.demo-note{background:var(--unk-bg);color:var(--unk);border-radius:10px;padding:8px 12px;font-size:13px;margin-top:14px}
+
+/* ---- Đầu trang ---- */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.top h1{font:700 32px/1.1 var(--serif);margin:2px 0 2px}
+.top .sub{color:var(--muted);font-size:13px}
+.top .out{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:6px 0;text-decoration:underline}
+
+/* ---- Thẻ thống kê ---- */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat .n{font:700 38px/1 var(--serif)}
+.stat .l{color:var(--muted);font-size:13px;margin-top:4px}
+.stat.yes .n{color:var(--yes)} .stat.no .n{color:var(--no)} .stat.all .n{color:var(--rose)} .stat.wish .n{color:var(--gold)}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+
+/* ---- Tab + công cụ ---- */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tab{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500}
+.tab.on{color:var(--rose);border-color:var(--rose)}
+.tab .c{background:var(--rose-soft);color:var(--rose);border-radius:20px;padding:1px 8px;font-size:12px;margin-left:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.search{flex:1 1 200px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none;min-width:0}
+.search:focus{border-color:var(--rose)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-size:13px;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.count{color:var(--muted);font-size:13px;margin:0 0 10px}
+
+/* ---- Danh sách RSVP ---- */
+.list{display:flex;flex-direction:column;gap:8px}
+.head{display:none}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;display:grid;
+  grid-template-columns:1fr auto;grid-template-areas:"name attend" "guests time" "msg msg";gap:6px 10px;align-items:center}
+.c-name{grid-area:name;font-weight:600;overflow-wrap:anywhere}
+.c-attend{grid-area:attend}
+.c-guests{grid-area:guests;color:var(--muted);font-size:14px}
+.c-time{grid-area:time;color:var(--muted);font-size:12px;text-align:right}
+.c-msg{grid-area:msg;font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.c-msg:empty{display:none}
+.badge{display:inline-block;border-radius:20px;padding:3px 11px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.badge.yes{background:var(--yes-bg);color:var(--yes)} .badge.no{background:var(--no-bg);color:var(--no)} .badge.unknown{background:var(--unk-bg);color:var(--unk)}
+@media(min-width:720px){
+  .head{display:grid;grid-template-columns:1.4fr 1fr .7fr 2.2fr 1fr;gap:10px;padding:0 15px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .row{grid-template-columns:1.4fr 1fr .7fr 2.2fr 1fr;grid-template-areas:"name attend guests msg time";align-items:start}
+  .c-time{text-align:left}
+}
+
+/* ---- Lời chúc ---- */
+.wishes{display:grid;gap:10px}
+@media(min-width:720px){.wishes{grid-template-columns:1fr 1fr}}
+.wish{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:14px;padding:16px 18px}
+.wish.off{opacity:.65;border-left-color:var(--line);background:#fbf8f4}
+.wish .m{font-size:16px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;margin:0 0 10px}
+.wish .by{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;color:var(--muted)}
+.wish .by b{color:var(--rose);font-family:var(--serif);font-size:19px;font-weight:700}
+.tag-off{background:var(--unk-bg);color:var(--unk);border-radius:20px;padding:2px 9px;font-size:11.5px;margin-left:6px}
+.empty{text-align:center;color:var(--muted);padding:36px 12px;background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
+
+@media print{
+  body{background:#fff} .tabs,.tools,.top .out,.foot,.demo-note,#btnRefresh{display:none!important}
+  .row,.wish,.stat{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Đăng nhập -->
+<div class="login" id="login">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="orn">❖ ❖ ❖</div>
+    <h1>Quản lý khách mời</h1>
+    <p>Nhập mã PIN để xem danh sách RSVP và lời chúc</p>
+    <input class="pin" id="pin" type="password" inputmode="text" placeholder="Mã PIN" autocomplete="off" required>
+    <button class="btn block" id="btnLogin" type="submit">Xem danh sách</button>
+    <div class="err" id="loginErr" role="alert"></div>
+    <div class="demo-note hidden" id="demoNote">Đang ở chế độ xem thử với dữ liệu mẫu. Nhập mã bất kỳ để vào.</div>
+  </form>
+</div>
+
+<!-- Trang chính -->
+<div class="wrap hidden" id="app">
+  <div class="top">
+    <div>
+      <div class="orn">❖</div>
+      <h1 id="coupleName">Khách mời</h1>
+      <div class="sub" id="updated"></div>
+    </div>
+    <button class="out" id="btnOut" type="button">Thoát</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat yes"><div class="n" id="sYes">0</div><div class="l">Xác nhận tham dự</div></div>
+    <div class="stat all"><div class="n" id="sGuests">0</div><div class="l">Tổng số khách dự kiến</div></div>
+    <div class="stat no"><div class="n" id="sNo">0</div><div class="l">Không tham dự</div></div>
+    <div class="stat wish"><div class="n" id="sWish">0</div><div class="l">Lời chúc</div></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" id="tabRsvp" type="button" data-tab="rsvp">RSVP<span class="c" id="cRsvp">0</span></button>
+    <button class="tab" id="tabWish" type="button" data-tab="wishes">Lời chúc<span class="c" id="cWish">0</span></button>
+  </div>
+
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="Tìm theo tên hoặc lời nhắn…">
+    <div class="chips" id="chips">
+      <button class="chip on" type="button" data-f="all">Tất cả</button>
+      <button class="chip" type="button" data-f="yes">Có dự</button>
+      <button class="chip" type="button" data-f="no">Không dự</button>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="btn small" id="btnCsv" type="button">Tải CSV</button>
+    <button class="btn small ghost" id="btnPrint" type="button">In</button>
+    <button class="btn small ghost" id="btnRefresh" type="button">Làm mới</button>
+  </div>
+
+  <p class="count" id="count"></p>
+  <div id="view"></div>
+  <div class="foot">Trang này chỉ dành cho cô dâu chú rể. Đừng chia sẻ mã PIN.</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== CẤU HÌNH =====
+  // Dán địa chỉ /exec của Apps Script (bản triển khai ứng dụng web) vào đây.
+  // Để nguyên chữ PASTE... thì trang chạy chế độ xem thử với dữ liệu mẫu.
+  var CONFIG = {
+    endpoint: 'https://script.google.com/macros/s/AKfycbziPX8kvaffVibosRVYvUA-DvflbDTDLr2AWWs8VfBsf_gXabsztTpgswxyV7z_S4myiQ/exec',
+    guestsIncludeSelf: true   // true: "Số khách" đã gồm cả người trả lời; false: cộng thêm 1
+  };
+  var LIVE = /^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec/.test(CONFIG.endpoint);
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { data: null, tab: 'rsvp', filter: 'all', q: '', pin: '' };
+
+  function store(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;   // textContent: an toàn với nội dung khách nhập
+    return n;
+  }
+  // Bỏ dấu để tìm "hieu" ra "Hiếu"
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  }
+
+  // ===== Lấy dữ liệu =====
+  function demoData() {
+    var r = function (time, name, attend, guests, message) {
+      return { time: time, name: name, attend: attend, guests: guests, message: message };
+    };
+    return {
+      ok: true,
+      couple: { groom: 'Văn Hiếu', bride: 'Thị Trang' },
+      rsvp: [
+        r('20/12/2026 21:40', 'Nguyễn Thị Lan', 'yes', 2, 'Chúc mừng hai con! Cô chú sẽ đến sớm.'),
+        r('20/12/2026 19:12', 'Trần Quốc Bảo', 'yes', 1, ''),
+        r('19/12/2026 22:05', 'Lê Hoàng Yến', 'no', 0, 'Tiếc quá, mình đang công tác xa. Chúc hai bạn trăm năm hạnh phúc!'),
+        r('19/12/2026 15:30', 'Phạm Minh Đức', 'yes', 4, 'Cả nhà mình đi 4 người nhé.'),
+        r('18/12/2026 20:18', 'Đỗ Kim Loan', 'yes', 2, ''),
+        r('18/12/2026 09:47', 'Võ Thanh Hà', 'yes', 1, 'Cho mình xin chỗ gần sân khấu nha.'),
+        r('17/12/2026 21:03', 'Hoàng Gia Huy', 'no', 0, ''),
+        r('17/12/2026 08:25', 'Bùi Ngọc Mai', 'yes', 3, 'Có thêm một bé nhỏ đi cùng ạ.'),
+        r('16/12/2026 18:00', 'Đặng Thu Hương', 'unknown', 1, 'Chưa chắc nhưng cố gắng sắp xếp.')
+      ],
+      wishes: [
+        { time: '20/12/2026 22:10', name: 'Nguyễn Thị Lan', hidden: false, message: 'Chúc hai con luôn yêu thương, thấu hiểu và đồng hành cùng nhau suốt cuộc đời. Hạnh phúc trăm năm!' },
+        { time: '19/12/2026 22:08', name: 'Lê Hoàng Yến', hidden: false, message: 'Chúc Hiếu và Trang một đám cưới thật đẹp, mãi là tổ ấm bình yên của nhau.' },
+        { time: '18/12/2026 20:22', name: 'Đỗ Kim Loan', hidden: false, message: 'Chúc mừng hạnh phúc hai bạn! Tuổi trẻ cứ yêu, cứ sống hết mình nhé.' },
+        { time: '17/12/2026 12:00', name: 'Khách ẩn danh', hidden: true, message: 'Lời chúc thử nghiệm, đã được ẩn khỏi thiệp.' }
+      ]
+    };
+  }
+
+  function fetchData(pin) {
+    if (!LIVE) {
+      return new Promise(function (resolve) { setTimeout(function () { resolve(demoData()); }, 400); });
+    }
+    // text/plain: yêu cầu "đơn giản", không bị chặn bởi CORS preflight của Apps Script
+    return fetch(CONFIG.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ type: 'admin', pin: pin }),
+      redirect: 'follow'
+    }).then(function (res) { return res.json(); });
+  }
+
+  var ERRORS = {
+    bad_pin: 'Mã PIN chưa đúng. Vui lòng thử lại.',
+    locked: 'Nhập sai quá nhiều lần. Vui lòng thử lại sau 10 phút.',
+    no_pin: 'Chưa cài mã PIN trong Apps Script (thuộc tính ADMIN_PIN).'
+  };
+
+  // ===== Thống kê =====
+  function renderStats() {
+    var d = state.data;
+    var yes = d.rsvp.filter(function (x) { return x.attend === 'yes'; });
+    var no = d.rsvp.filter(function (x) { return x.attend === 'no'; });
+    var total = yes.reduce(function (s, x) {
+      return s + (CONFIG.guestsIncludeSelf ? Math.max(x.guests, 1) : x.guests + 1);
+    }, 0);
+    $('sYes').textContent = yes.length;
+    $('sGuests').textContent = total;
+    $('sNo').textContent = no.length;
+    $('sWish').textContent = d.wishes.length;
+    $('cRsvp').textContent = d.rsvp.length;
+    $('cWish').textContent = d.wishes.length;
+    var g = d.couple.groom, b = d.couple.bride;
+    $('coupleName').textContent = (g && b) ? g + ' & ' + b : 'Khách mời';
+    var now = new Date();
+    $('updated').textContent = 'Cập nhật lúc ' + now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) +
+      ' ' + now.toLocaleDateString('vi-VN') + (LIVE ? '' : ' (dữ liệu mẫu)');
+  }
+
+  // ===== Lọc =====
+  function filteredRsvp() {
+    var q = norm(state.q);
+    return state.data.rsvp.filter(function (x) {
+      if (state.filter === 'yes' && x.attend !== 'yes') return false;
+      if (state.filter === 'no' && x.attend !== 'no') return false;
+      return !q || norm(x.name + ' ' + x.message).indexOf(q) !== -1;
+    });
+  }
+  function filteredWishes() {
+    var q = norm(state.q);
+    return state.data.wishes.filter(function (x) {
+      return !q || norm(x.name + ' ' + x.message).indexOf(q) !== -1;
+    });
+  }
+
+  // ===== Hiển thị danh sách =====
+  var ATTEND_LABEL = { yes: 'Có tham dự', no: 'Không tham dự', unknown: 'Chưa rõ' };
+
+  function renderList() {
+    var view = $('view');
+    view.textContent = '';
+    var isRsvp = state.tab === 'rsvp';
+    $('chips').classList.toggle('hidden', !isRsvp);
+    var rows = isRsvp ? filteredRsvp() : filteredWishes();
+    var total = isRsvp ? state.data.rsvp.length : state.data.wishes.length;
+    $('count').textContent = 'Hiển thị ' + rows.length + ' / ' + total;
+
+    if (!rows.length) {
+      view.appendChild(el('div', 'empty', total ? 'Không tìm thấy kết quả phù hợp.' : 'Chưa có dữ liệu.'));
+      return;
+    }
+
+    if (isRsvp) {
+      var head = el('div', 'head');
+      ['Tên khách', 'Tham dự', 'Số khách', 'Lời nhắn', 'Thời gian'].forEach(function (t) { head.appendChild(el('div', '', t)); });
+      view.appendChild(head);
+      var list = el('div', 'list');
+      rows.forEach(function (x) {
+        var row = el('div', 'row');
+        row.appendChild(el('div', 'c-name', x.name || '(chưa ghi tên)'));
+        var a = el('div', 'c-attend');
+        a.appendChild(el('span', 'badge ' + x.attend, ATTEND_LABEL[x.attend] || 'Chưa rõ'));
+        row.appendChild(a);
+        row.appendChild(el('div', 'c-guests', x.attend === 'yes' ? x.guests + ' khách' : '—'));
+        row.appendChild(el('div', 'c-msg', x.message));
+        row.appendChild(el('div', 'c-time', x.time));
+        list.appendChild(row);
+      });
+      view.appendChild(list);
+    } else {
+      var grid = el('div', 'wishes');
+      rows.forEach(function (x) {
+        var card = el('div', 'wish' + (x.hidden ? ' off' : ''));
+        card.appendChild(el('p', 'm', x.message));
+        var by = el('div', 'by');
+        var left = el('span');
+        left.appendChild(el('b', '', x.name || 'Khách'));
+        if (x.hidden) left.appendChild(el('span', 'tag-off', 'Đang ẩn trên thiệp'));
+        by.appendChild(left);
+        by.appendChild(el('span', '', x.time));
+        card.appendChild(by);
+        grid.appendChild(card);
+      });
+      view.appendChild(grid);
+    }
+  }
+
+  // ===== CSV (mở được bằng Excel, giữ tiếng Việt) =====
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;           // chặn công thức độc hại trong Excel
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function downloadCsv() {
+    var lines, name;
+    if (state.tab === 'rsvp') {
+      lines = [['Thời gian', 'Tên', 'Tham dự', 'Số khách', 'Lời nhắn']].concat(filteredRsvp().map(function (x) {
+        return [x.time, x.name, ATTEND_LABEL[x.attend], x.attend === 'yes' ? x.guests : 0, x.message];
+      }));
+      name = 'rsvp';
+    } else {
+      lines = [['Thời gian', 'Tên', 'Lời chúc', 'Hiển thị']].concat(filteredWishes().map(function (x) {
+        return [x.time, x.name, x.message, x.hidden ? 'Không' : 'Có'];
+      }));
+      name = 'loi-chuc';
+    }
+    var csv = '\ufeff' + lines.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+    var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = name + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // ===== Luồng chính =====
+  function show(data) {
+    state.data = data;
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    renderStats();
+    renderList();
+  }
+
+  function login(pin, silent) {
+    var btn = $('btnLogin');
+    btn.disabled = true; btn.textContent = 'Đang tải…';
+    $('loginErr').textContent = '';
+    return fetchData(pin).then(function (data) {
+      if (data && data.ok) {
+        state.pin = pin; store('pin', pin);
+        show(data);
+      } else {
+        store('pin', null);
+        if (!silent) $('loginErr').textContent = ERRORS[data && data.error] || 'Không đọc được dữ liệu.';
+        $('login').classList.remove('hidden'); $('app').classList.add('hidden');
+      }
+    }).catch(function () {
+      if (!silent) $('loginErr').textContent = 'Không kết nối được. Kiểm tra mạng hoặc đường dẫn /exec.';
+    }).then(function () {
+      btn.disabled = false; btn.textContent = 'Xem danh sách';
+    });
+  }
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    login($('pin').value.trim(), false);
+  });
+  $('btnOut').addEventListener('click', function () {
+    store('pin', null); state.pin = ''; state.data = null;
+    $('pin').value = '';
+    $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+  });
+  $('btnRefresh').addEventListener('click', function () {
+    var b = $('btnRefresh'); b.disabled = true; b.textContent = 'Đang tải…';
+    fetchData(state.pin).then(function (d) { if (d && d.ok) show(d); }).catch(function () {})
+      .then(function () { b.disabled = false; b.textContent = 'Làm mới'; });
+  });
+  $('btnCsv').addEventListener('click', downloadCsv);
+  $('btnPrint').addEventListener('click', function () { window.print(); });
+  $('q').addEventListener('input', function (e) { state.q = e.target.value; renderList(); });
+  $('chips').addEventListener('click', function (e) {
+    var f = e.target.getAttribute && e.target.getAttribute('data-f');
+    if (!f) return;
+    state.filter = f;
+    Array.prototype.forEach.call($('chips').children, function (c) { c.classList.toggle('on', c === e.target); });
+    renderList();
+  });
+  document.querySelector('.tabs').addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.tab');
+    if (!t) return;
+    state.tab = t.getAttribute('data-tab');
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) { b.classList.toggle('on', b === t); });
+    renderList();
+  });
+
+  if (!LIVE) $('demoNote').classList.remove('hidden');
+  var saved = load('pin');
+  if (saved) login(saved, true);
+})();
+</script>
+</body>
+</html>
