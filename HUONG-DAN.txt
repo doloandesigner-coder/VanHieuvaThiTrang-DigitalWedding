@@ -1,0 +1,5 @@
+Thư mục images/ cần có thêm (tên đúng như sau, chữ thường, không dấu cách):
+  cover_photo_page1.jpg   cover_photo_page2.jpg
+  gallery-01.jpg ... gallery-09.jpg
+  groom_qr.jpg   bride_qr.jpg
+Đã có sẵn: og-image.jpg, bao-li-xi.png, le-duong.mp3 (cùng cấp index.html)
