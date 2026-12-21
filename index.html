@@ -106,10 +106,10 @@ body.ready .c-text{opacity:1}
 .petals i{position:absolute;top:-24px;left:var(--x);width:var(--s);height:var(--s);background:linear-gradient(135deg,#c1121f,#8d0b19);border-radius:0 100% 0 100%;opacity:.55;animation:fall var(--d) linear var(--w) infinite}
 .petals i:nth-child(3n){background:linear-gradient(135deg,#f3c969,#c99a3d)}
 @keyframes fall{0%{transform:translate3d(0,-30px,0) rotate(0)}50%{transform:translate3d(24px,420px,0) rotate(180deg)}100%{transform:translate3d(-16px,860px,0) rotate(360deg)}}
-.pair{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center}
+.pair{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;text-align:center}
 .pair small{display:block;font-size:12px;color:var(--ink-soft);letter-spacing:.06em}
-.pair b{display:block;font:600 clamp(16px,4.8vw,22px)/1.2 var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--red-800);text-wrap:balance}
-.pair .xi{font-size:36px;line-height:1;color:var(--red-800)}
+.pair b{display:block;font:600 clamp(11.5px,3.7vw,20px)/1.2 var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--red-800);white-space:nowrap}
+.pair .xi{font-size:clamp(26px,7.5vw,34px);line-height:1;color:var(--red-800)}
 .arch{position:relative;margin:30px auto 0;width:min(86%,340px);aspect-ratio:3/4;border-radius:200px 200px 20px 20px;overflow:hidden;
   box-shadow:0 0 0 5px var(--cream),0 0 0 7px var(--red-800),0 26px 40px -18px rgba(74,6,16,.6);background:var(--red-800)}
 .arch img{width:100%;height:100%;object-fit:cover}
